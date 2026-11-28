@@ -97,6 +97,13 @@ export function App() {
   const [booted, setBooted] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [versions, setVersions] = useState<VersionSummary[]>([]);
+  const [localVersions, setLocalVersions] = useState<string[]>([]);
+
+  useEffect(() => {
+    void invoke<string[]>("local_versions")
+      .then((list) => setLocalVersions(list))
+      .catch(() => undefined);
+  }, []);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [channel, setChannel] = useState<Channel>("release");
@@ -378,6 +385,22 @@ export function App() {
               </div>
 
               <div className="version-list">
+                {localVersions.includes("26.3") && (
+                  <button
+                    className={
+                      selected === "26.3"
+                        ? "version version-active version-pulse"
+                        : "version version-pulse"
+                    }
+                    onClick={() => {
+                      setSelected("26.3");
+                      setLoader("vanilla");
+                    }}
+                  >
+                    <span className="version-id">Pulse</span>
+                    <span className="version-meta">26.3 · локальный клиент</span>
+                  </button>
+                )}
                 {loading && <div className="list-empty">запрос к mojang…</div>}
                 {!loading &&
                   filtered.map((version) => (
