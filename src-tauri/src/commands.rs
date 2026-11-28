@@ -292,3 +292,28 @@ pub async fn open_instance_dir(
         .open_path(dir.to_string_lossy().to_string(), None::<&str>)
         .map_err(|error| error.to_string())
 }
+
+#[tauri::command]
+pub fn local_versions() -> Result<Vec<String>, String> {
+    let dir = paths::versions_dir();
+    let mut found: Vec<String> = Vec::new();
+
+    let entries = match std::fs::read_dir(&dir) {
+        Ok(entries) => entries,
+        Err(_) => return Ok(found),
+    };
+
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if !path.is_dir() {
+            continue;
+        }
+        let name = entry.file_name().to_string_lossy().to_string();
+        if path.join(format!("{name}.json")).is_file() {
+            found.push(name);
+        }
+    }
+
+    found.sort();
+    Ok(found)
+}

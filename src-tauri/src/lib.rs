@@ -53,6 +53,7 @@ pub fn run() {
             commands::logout,
             commands::open_url,
             commands::open_instance_dir,
+            commands::local_versions,
         ])
         .run(tauri::generate_context!())
         .expect("ошибка запуска приложения");
