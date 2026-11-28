@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { DISCORD_URL } from "../config";
+import { applyUpdate, findUpdate } from "../updater";
+import type { Update } from "@tauri-apps/plugin-updater";
 import type { BootstrapReport, Settings } from "../types";
 
 type Props = {
@@ -21,6 +23,13 @@ type CheckRow = {
 export function BootScreen({ settings, onChange, onDone, onError }: Props) {
   const [report, setReport] = useState<BootstrapReport | null>(null);
   const [ready, setReady] = useState(false);
+  const [update, setUpdate] = useState<Update | null>(null);
+  const [updating, setUpdating] = useState(false);
+  const [progress, setProgress] = useState<number | null>(null);
+
+  useEffect(() => {
+    void findUpdate().then((found) => setUpdate(found));
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -97,6 +106,34 @@ export function BootScreen({ settings, onChange, onDone, onError }: Props) {
             </li>
           ))}
         </ul>
+
+        {update && (
+          <div className="boot-discord edge">
+            <div className="boot-discord-head">
+              <span className="label">обновление {update.version}</span>
+              <span className="micro">сейчас {update.currentVersion}</span>
+            </div>
+            <div className="boot-discord-actions">
+              <button
+                className="btn-primary btn-small"
+                disabled={updating}
+                onClick={() => {
+                  setUpdating(true);
+                  applyUpdate(update, setProgress).catch((err) => {
+                    onError(String(err));
+                    setUpdating(false);
+                  });
+                }}
+              >
+                {updating
+                  ? progress === null
+                    ? "качаю…"
+                    : `${progress}%`
+                  : "обновить и перезапустить"}
+              </button>
+            </div>
+          </div>
+        )}
 
         <div className="boot-discord edge">
           <div className="boot-discord-head">

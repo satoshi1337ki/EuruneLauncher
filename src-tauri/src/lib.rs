@@ -16,6 +16,8 @@ pub struct AppState {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             let client = reqwest::Client::builder()
                 .user_agent("McLauncher/0.1 (+tauri)")
