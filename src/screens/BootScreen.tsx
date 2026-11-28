@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { DISCORD_URL } from "../config";
+import { API_URL, DISCORD_URL } from "../config";
 import { applyUpdate, findUpdate } from "../updater";
 import type { Update } from "@tauri-apps/plugin-updater";
-import type { BootstrapReport, Settings } from "../types";
+import type { Account, BootstrapReport, Settings } from "../types";
 
 type Props = {
+  account: Account | null;
   settings: Settings;
   onChange: (next: Settings) => void;
   onDone: () => void;
@@ -20,12 +21,38 @@ type CheckRow = {
   value: string;
 };
 
-export function BootScreen({ settings, onChange, onDone, onError }: Props) {
+export function BootScreen({ account, settings, onDone, onError }: Props) {
   const [report, setReport] = useState<BootstrapReport | null>(null);
   const [ready, setReady] = useState(false);
   const [update, setUpdate] = useState<Update | null>(null);
   const [updating, setUpdating] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
+  const [linked, setLinked] = useState(false);
+  const [subscribed, setSubscribed] = useState(false);
+
+  useEffect(() => {
+    if (!account) return;
+    let alive = true;
+
+    const tick = async () => {
+      try {
+        const response = await fetch(`${API_URL}/discord/status?uuid=${account.uuid}`);
+        const data = (await response.json()) as { linked?: boolean; subscribed?: boolean };
+        if (!alive) return;
+        setLinked(Boolean(data.linked));
+        setSubscribed(Boolean(data.subscribed));
+      } catch {
+        // offline: keep previous state
+      }
+    };
+
+    void tick();
+    const timer = setInterval(() => void tick(), 4000);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+    };
+  }, [account]);
 
   useEffect(() => {
     void findUpdate().then((found) => setUpdate(found));
@@ -78,8 +105,12 @@ export function BootScreen({ settings, onChange, onDone, onError }: Props) {
     },
     {
       label: "discord",
-      state: settings.discord_confirmed ? "ok" : "pending",
-      value: settings.discord_confirmed ? "подписка подтверждена" : "не подтверждена"
+      state: subscribed || settings.discord_confirmed ? "ok" : "pending",
+      value: subscribed
+        ? "подписка подтверждена"
+        : linked
+          ? "аккаунт привязан, подписки нет"
+          : "не привязан"
     }
   ];
 
@@ -152,18 +183,19 @@ export function BootScreen({ settings, onChange, onDone, onError }: Props) {
             >
               открыть сервер
             </button>
-            {!settings.discord_confirmed && (
-              <button
-                className="btn-ghost btn-compact"
-                onClick={() => onChange({ ...settings, discord_confirmed: true })}
-              >
-                я подписался
-              </button>
-            )}
+            <button
+              className="btn-ghost btn-compact"
+              onClick={() => {
+                const url = `${API_URL}/discord/start?uuid=${account?.uuid ?? ""}`;
+                void invoke("open_url", { url }).catch((err) => onError(String(err)));
+              }}
+            >
+              {linked ? "перепривязать" : "привязать discord"}
+            </button>
           </div>
 
           <span className="micro boot-note">
-            проверка подписки локальная: полноценная требует бота на сервере
+            откроется браузер: подтверди доступ, вернись сюда — статус обновится сам
           </span>
         </div>
 

@@ -324,6 +324,7 @@ export function App() {
         <Blueprint />
         {!booted && (
           <BootScreen
+            account={account}
             settings={settings}
             onChange={setSettings}
             onDone={() => setBooted(true)}
