@@ -1,0 +1,20 @@
+{
+  "mappings": {
+    "dev/solarclient/badge/mixin/EntityRendererInvoker": {
+      "renderLabelIfPresent": "method_3926(Lnet/minecraft/class_1297;Lnet/minecraft/class_2561;Lnet/minecraft/class_4587;Lnet/minecraft/class_4597;IF)V"
+    },
+    "dev/solarclient/badge/mixin/EntityRendererMixin": {
+      "renderLabelIfPresent": "Lnet/minecraft/class_897;method_3926(Lnet/minecraft/class_1297;Lnet/minecraft/class_2561;Lnet/minecraft/class_4587;Lnet/minecraft/class_4597;IF)V"
+    }
+  },
+  "data": {
+    "named:intermediary": {
+      "dev/solarclient/badge/mixin/EntityRendererInvoker": {
+        "renderLabelIfPresent": "method_3926(Lnet/minecraft/class_1297;Lnet/minecraft/class_2561;Lnet/minecraft/class_4587;Lnet/minecraft/class_4597;IF)V"
+      },
+      "dev/solarclient/badge/mixin/EntityRendererMixin": {
+        "renderLabelIfPresent": "Lnet/minecraft/class_897;method_3926(Lnet/minecraft/class_1297;Lnet/minecraft/class_2561;Lnet/minecraft/class_4587;Lnet/minecraft/class_4597;IF)V"
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+name = "mc-launcher-api"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+[[d1_databases]]
+binding = "mc_launcher"
+database_name = "mc-launcher"
+database_id = "4a333a74-c51a-4f7f-907f-824c97366784"
+
+[vars]
+# Секрет для правки косметики: npx wrangler secret put ADMIN_TOKEN
+# В vars не храним — только через secret.

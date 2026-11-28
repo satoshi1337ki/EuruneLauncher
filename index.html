@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Eurune</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #000;
+        color: #fff;
+        overflow: hidden;
+      }
+
+      #root {
+        height: 100%;
+      }
+
+      .splash {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+      }
+
+      .splash-mark {
+        width: 46px;
+        height: 46px;
+        animation: splash-breathe 2.4s ease-in-out infinite;
+      }
+
+      .splash-name {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 22px;
+      }
+
+      .splash-bar {
+        position: relative;
+        width: 168px;
+        height: 1px;
+        background: rgb(255 255 255 / 0.1);
+        overflow: hidden;
+      }
+
+      .splash-bar::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 46px;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, #fff, transparent);
+        animation: splash-run 1.4s linear infinite;
+      }
+
+      .splash-state {
+        font-family: "Cascadia Mono", Consolas, monospace;
+        font-size: 9.5px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: rgb(255 255 255 / 0.38);
+      }
+
+      @keyframes splash-run {
+        from {
+          transform: translateX(-46px);
+        }
+        to {
+          transform: translateX(168px);
+        }
+      }
+
+      @keyframes splash-breathe {
+        0%,
+        100% {
+          opacity: 0.55;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div class="splash">
+        <svg
+          class="splash-mark"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="#fff"
+          stroke-width="1.1"
+        >
+          <path d="M12 2.6 21.4 12 12 21.4 2.6 12Z" />
+          <path d="M12 8.6 15.4 12 12 15.4 8.6 12Z" fill="#fff" stroke="none" />
+        </svg>
+        <span class="splash-name">Eurune</span>
+        <span class="splash-bar"></span>
+        <span class="splash-state">запускаю интерфейс</span>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "package": "dev.solarclient.badge.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["EntityRendererMixin", "EntityRendererInvoker"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

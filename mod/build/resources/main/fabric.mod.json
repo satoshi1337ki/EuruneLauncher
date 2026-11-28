@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "solar-badge",
+  "version": "0.1.0",
+  "name": "Solar Badge",
+  "description": "Значок лаунчера у ников своих игроков",
+  "authors": ["SolarClient"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {},
+  "mixins": ["solarbadge.mixins.json"],
+  "depends": {
+    "minecraft": ">=1.21 <1.22",
+    "fabricloader": ">=0.15"
+  }
+}
