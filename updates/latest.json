@@ -1,11 +1,11 @@
 {
-    "version":  "0.1.0",
-    "notes":  "Первый релиз Eurune: оффлайн-профили, каталог Modrinth, скины, мод-значок.",
-    "pub_date":  "2026-11-28T21:00:00Z",
+    "version":  "0.1.1",
+    "notes":  "Pulse-вкладка в версиях, компактный интерфейс, заметный пейджер каталога, реальная проверка подписки Discord.",
+    "pub_date":  "2026-11-28T22:40:00Z",
     "platforms":  {
                       "windows-x86_64":  {
-                                             "signature":  "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRQUR4cHBWOGp6Sk51QjUzU1F4eHNyQkVSak8wd0hqelc3bnhjaHRRdXFlOEdWU3E2VmdaRiszNnR5cEZpVng4RFZERG16K2VyVVBoNUgyR0NBLzZNakhYU2ZPVi9RVVFFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1ODk2NzUyCWZpbGU6RXVydW5lXzAuMS4wX3g2NC1zZXR1cC5leGUJdmVyc2lvbjowLjEuMApHTDlIdHdtclgrOTRPTzNzb2xtK0hPb0JGSEs2VzZOUkJWbTExOTA3YzFLMnlENWNMNWNqMTcrR1FJMHNDL2d5aTFxektsVWJrVnIzNjdHbEhRZWVCUT09Cg==",
-                                             "url":  "https://github.com/satoshi1337ki/EuruneLauncher/releases/download/v0.1.0/Eurune_0.1.0_x64-setup.exe"
+                                             "signature":  "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRQUR4cHBWOGp6SklVMkE1Nm42OXJNNldFVlk3N0tDS1ZSS3lhQ1h4dXZQcTI2NzNoalFrYjFHa0xYQXFqTzByS0sweFhacHoyYy9oMDdHWU5WN203VVhQZjFuNFpmOFFFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1ODk5MjEzCWZpbGU6RXVydW5lXzAuMS4xX3g2NC1zZXR1cC5leGUJdmVyc2lvbjowLjEuMQpIRzRWTjRleCtPcEZZOTQ0YXk1b0N3NkhlaytsMkRobTFhNkpVMGt2eXlQOUZoN1B0R1c1MkhiaHdLdnpkMTBSWkNLMEZHcS9wcW9VYXFnZGQyZUxEUT09Cg==",
+                                             "url":  "https://github.com/satoshi1337ki/EuruneLauncher/releases/download/v0.1.1/Eurune_0.1.1_x64-setup.exe"
                                          }
                   }
 }
