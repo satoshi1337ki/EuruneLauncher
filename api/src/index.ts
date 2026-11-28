@@ -1,6 +1,10 @@
 export interface Env {
   mc_launcher: D1Database;
   ADMIN_TOKEN?: string;
+  DISCORD_CLIENT_ID?: string;
+  DISCORD_CLIENT_SECRET?: string;
+  DISCORD_BOT_TOKEN?: string;
+  DISCORD_GUILD_ID?: string;
 }
 
 const CORS: Record<string, string> = {
@@ -18,6 +22,13 @@ function json(data: unknown, status = 200): Response {
     status,
     headers: { ...CORS, "Content-Type": "application/json" }
   });
+}
+
+function page(text: string): Response {
+  return new Response(
+    `<!doctype html><meta charset="utf-8"><title>Eurune</title><body style="margin:0;background:#000;color:#fff;font:14px system-ui;display:grid;place-items:center;height:100vh;text-align:center;padding:24px">${text}</body>`,
+    { headers: { "Content-Type": "text/html; charset=utf-8" } }
+  );
 }
 
 function fromBase64(value: string): Uint8Array | null {
@@ -346,6 +357,89 @@ export default {
         .run();
 
       return json({ ok: true });
+    }
+
+    if (path === "/discord/start" && request.method === "GET") {
+      const uuid = (url.searchParams.get("uuid") ?? "").trim().toLowerCase();
+      if (!UUID_RE.test(uuid)) return json({ error: "bad uuid" }, 400);
+      if (!env.DISCORD_CLIENT_ID) return json({ error: "not configured" }, 500);
+
+      const target = new URL("https://discord.com/oauth2/authorize");
+      target.searchParams.set("client_id", env.DISCORD_CLIENT_ID);
+      target.searchParams.set("response_type", "code");
+      target.searchParams.set("scope", "identify");
+      target.searchParams.set("redirect_uri", `${url.origin}/discord/callback`);
+      target.searchParams.set("state", uuid);
+      return Response.redirect(target.toString(), 302);
+    }
+
+    if (path === "/discord/callback" && request.method === "GET") {
+      const code = url.searchParams.get("code");
+      const uuid = (url.searchParams.get("state") ?? "").toLowerCase();
+      if (!code || !UUID_RE.test(uuid)) return page("Не пришёл код авторизации. Попробуй ещё раз из лаунчера.");
+
+      try {
+        const form = new URLSearchParams({
+          client_id: env.DISCORD_CLIENT_ID ?? "",
+          client_secret: env.DISCORD_CLIENT_SECRET ?? "",
+          grant_type: "authorization_code",
+          code,
+          redirect_uri: `${url.origin}/discord/callback`
+        });
+
+        const tokenResponse = await fetch("https://discord.com/api/oauth2/token", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: form
+        });
+        if (!tokenResponse.ok) return page("Discord отклонил код. Попробуй снова.");
+
+        const tokenData = (await tokenResponse.json()) as { access_token?: string };
+        if (!tokenData.access_token) return page("Не удалось получить токен.");
+
+        const me = await fetch("https://discord.com/api/users/@me", {
+          headers: { Authorization: `Bearer ${tokenData.access_token}` }
+        });
+        if (!me.ok) return page("Не удалось получить профиль Discord.");
+        const profile = (await me.json()) as { id?: string; username?: string };
+        if (!profile.id) return page("Discord не вернул ID.");
+
+        await env.mc_launcher
+          .prepare(
+            "INSERT INTO discord_links (uuid, discord_id, username, updated_at) VALUES (?, ?, ?, ?) " +
+              "ON CONFLICT(uuid) DO UPDATE SET discord_id = excluded.discord_id, " +
+              "username = excluded.username, updated_at = excluded.updated_at"
+          )
+          .bind(uuid, profile.id, profile.username ?? null, Date.now())
+          .run();
+
+        return page("Готово. Аккаунт привязан — вернись в лаунчер и нажми «проверить подписку».");
+      } catch {
+        return page("Ошибка привязки. Попробуй позже.");
+      }
+    }
+
+    if (path === "/discord/status" && request.method === "GET") {
+      const uuid = (url.searchParams.get("uuid") ?? "").trim().toLowerCase();
+      if (!UUID_RE.test(uuid)) return json({ error: "bad uuid" }, 400);
+
+      const row = await env.mc_launcher
+        .prepare("SELECT discord_id FROM discord_links WHERE uuid = ?")
+        .bind(uuid)
+        .first<{ discord_id: string }>();
+
+      if (!row) return json({ linked: false, subscribed: false });
+
+      const bot = env.DISCORD_BOT_TOKEN;
+      const guild = env.DISCORD_GUILD_ID;
+      if (!bot || !guild) return json({ linked: true, subscribed: false });
+
+      const member = await fetch(
+        `https://discord.com/api/guilds/${guild}/members/${row.discord_id}`,
+        { headers: { Authorization: `Bot ${bot}` } }
+      );
+
+      return json({ linked: true, subscribed: member.ok });
     }
 
     return json({ error: "not found" }, 404);
